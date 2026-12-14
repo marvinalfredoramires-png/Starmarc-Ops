@@ -110,6 +110,7 @@ document.getElementById('btnMenu').onclick=()=>{document.getElementById('sidebar
 document.getElementById('overlay').onclick=()=>{document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.add('hidden');}
 document.getElementById('btnUploadPlus').onclick=()=>fileInput.click();
 const fileInput=document.createElement('input'); fileInput.type='file'; fileInput.id='fileInput'; fileInput.style.display='none'; document.body.appendChild(fileInput);
+  fileInput.multiple=true;
 fileInput.onchange=()=>subir();
 
 (async()=>{const{data:{session}}=await sb.auth.getSession();if(session?.user) mostrarApp(session.user);})();
