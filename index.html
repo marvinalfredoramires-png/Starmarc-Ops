@@ -162,19 +162,28 @@ async function render(){
   }
 }
 async function subir(){
-  const file=fileInput.files[0]; if(!file) return;
-  const lista=document.getElementById('lista');
-  lista.innerHTML=`<div class='glass p-10 text-center rounded-2xl'>⏳ Subiendo ${file.name} (${(file.size/1024/1024).toFixed(1)} MB)... no cierres</div>`;
-  const ext=file.name.split('.').pop().toLowerCase();
-  let sub="documentos";
-  if(['jpg','jpeg','png','webp','heic','gif','bmp'].includes(ext)) sub="imagenes";
-  if(['mp4','mov','webm','avi','mkv','3gp'].includes(ext)) sub="videos";
-  const dest=carpetaActual && carpetaActual!=="papelera" ? carpetaActual : sub;
-  const {error}=await sb.storage.from(BUCKET).upload(`${uidActual}/${dest}/${Date.now()}-${file.name}`, file, {upsert:true});
-  if(error){ alert("Error al subir: "+error.message); lista.innerHTML="Error"; }
-  fileInput.value="";
+  const files = [...fileInput.files];
+  if(!files.length) return;
+
+  const lista = document.getElementById('lista');
+  lista.innerHTML = `<div class='glass p-10 text-center rounded-2xl'>⏳ Subiendo ${files.length} archivos... no cierres</div>`;
+
+  for(const file of files){
+    const ext = file.name.split('.').pop().toLowerCase();
+    let sub = "documentos";
+    if(['jpg','jpeg','png','webp','heic','gif','bmp'].includes(ext)) sub = "imagenes";
+    if(['mp4','mov','webm','avi','mkv','3gp'].includes(ext)) sub = "videos";
+
+    const dest = carpetaActual && carpetaActual!=="papelera" ? carpetaActual : sub;
+
+    const {error} = await sb.storage.from(BUCKET).upload(`${uidActual}/${dest}/${Date.now()}-${file.name}`, file, {upsert:true});
+    if(error){ alert("Error en "+file.name+": "+error.message); }
+  }
+
+  fileInput.value = "";
   await cargarArchivos();
-  cambiarCarpeta(dest, document.querySelectorAll('.folder-menu')[dest==='imagenes'?1:dest==='videos'?2:3]);
+  // vuelve a la carpeta donde estabas
+  cambiarCarpeta(carpetaActual || '', document.querySelector('.folder-menu.active'));
 }
 async function limpiarSueltos(){
   if(!confirm("¿Borrar archivos sueltos?")) return;
